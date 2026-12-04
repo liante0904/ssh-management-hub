@@ -1,3 +1,5 @@
+import { AUTH_UNAUTHORIZED_EVENT } from './authSession';
+
 function token() {
   return localStorage.getItem('mh_token');
 }
@@ -32,6 +34,13 @@ async function req(method, path, body) {
   if (res.status === 401) {
     localStorage.removeItem('mh_token');
     localStorage.removeItem('mh_user');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(AUTH_UNAUTHORIZED_EVENT, {
+          detail: { message: '세션이 만료되었습니다. 다시 로그인해 주세요.' },
+        })
+      );
+    }
     throw new Error('Unauthorized');
   }
 
